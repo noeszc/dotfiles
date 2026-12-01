@@ -47,17 +47,6 @@ export VISUAL=nvim
 export EDITOR=nvim
 export PATH="$HOME/.local/bin:$PATH:/usr/local/sbin:$DOTFILES"
 
-# openjdk (keg-only)
-if [ -d /opt/homebrew/opt/openjdk ]; then
-    export JAVA_HOME="/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home"
-    export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
-fi
-
-# pnpm
-export PNPM_HOME='/Users/noeszc/Library/pnpm'
-case ":$PATH:" in
-  ":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
-# pnpm end
-
+# fnm and path_helper prepend their own dirs, so put openjdk and pnpm (set in env.zsh) back in front
+[ -n "$PNPM_HOME" ] && path=("$PNPM_HOME/bin" ${path:#$PNPM_HOME/bin})
+[ -d /opt/homebrew/opt/openjdk ] && path=(/opt/homebrew/opt/openjdk/bin ${path:#/opt/homebrew/opt/openjdk/bin})
