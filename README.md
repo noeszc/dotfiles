@@ -108,18 +108,12 @@ Each directory contains a `links.prop` that maps dotfiles → home directory pat
 | Switch work identity | Edit `~/.work.gitconfig` with new email |
 | New SSH key | Run `bash git/keygen.sh` |
 
-### Claude Code accounts
+### Claude Code
 
-Run `ca` to list accounts, and `ca work` or `ca me` to start Claude Code with
-that profile and sign in when prompted. Arguments are passed through, for
-example `ca me --resume`. Profile names may contain letters, numbers,
-hyphens and underscores, and must start with a letter or number.
-The default account, `work`, is a link to `~/.claude`.
-
-Profiles are stored under `~/.claude-accounts/`; credentials and session
-history are separate from the default profile. Plain `claude` continues to use
-the existing default profile. Settings, skills, plugins and sessions are not
-automatically copied to new profiles. Authentication environment variables such
-as `ANTHROPIC_API_KEY` can override account login; unset them when using a
-subscription account. Only use a personal account with work code if your
-organization permits it.
+Own skills and `claude/AGENTS.md` are linked piece by piece from `claude/links.prop`.
+Third-party material and the context of any job live outside this repo.
+`ca` lists accounts; `ca work` or `ca me` starts Claude Code with that profile and
+passes arguments through. `work` is a link to `~/.claude`.
+On every start, `ca` links the shared skills and rules into the account.
+Settings, plugins and conversations stay per account, under `~/.claude-accounts/`.
+Env vars such as `ANTHROPIC_API_KEY` override account login; unset them for subscriptions.

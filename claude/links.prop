@@ -1,1 +1,3 @@
-$DOTFILES/claude/skills=$HOME/.claude/skills
+$DOTFILES/claude/skills/visual-pr=$HOME/.claude/skills/visual-pr
+$DOTFILES/claude/AGENTS.md=$HOME/.claude/CLAUDE.md
+$DOTFILES/claude/AGENTS.md=$HOME/.codex/AGENTS.md
