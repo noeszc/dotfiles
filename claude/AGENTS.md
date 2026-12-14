@@ -9,3 +9,4 @@
 - Name things after what the industry already uses. Do not invent new terms.
 - When an example or story shows its state, print it in a <pre> with JSON.stringify(value, null, 2), beside the component and not below it.
 - Write ADRs and docs the way engineers talk, without AI jargon.
+- Some installed skills are hidden from the model. When a prompt names a skill you can't call, read `~/.claude/skills/<name>/SKILL.md` and follow it. If that file doesn't exist, say so and stop.
