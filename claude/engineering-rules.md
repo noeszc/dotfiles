@@ -351,6 +351,13 @@ Un rechazo de permiso del servidor no saca al usuario de su sesión.
 Reintentar una escritura no la aplica dos veces.
 - Cómo se revisa: prueba donde la respuesta se pierde y el usuario reintenta.
 
+### set-the-whole-value
+Con un solo dueño del estado, se manda el valor completo en vez de pasos. Con varios escribiendo a la vez, se mandan eventos con identificador.
+- Por qué: un reintento de pasos duplica o deja el cambio a medias; un valor completo no.
+- Mal: `insert(list, 1, item)` y luego `remove(list, 3)`.
+- Bien: `set(list, [a, item, c])`; o `record({ id, amount })` cuando hay varios escritores.
+- Cómo se revisa: por cada escritura nueva, decir quién más escribe ese dato y qué pasa si se reintenta.
+
 ### every-request-has-a-timeout
 Ninguna petición espera para siempre, y se cancela al salir de la pantalla.
 - Mal: una pantalla en "cargando" sin fin.

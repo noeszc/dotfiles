@@ -111,7 +111,8 @@ Each directory contains a `links.prop` that maps dotfiles → home directory pat
 ### Claude Code
 
 Own skills and `claude/AGENTS.md` are linked piece by piece from `claude/links.prop`.
-Third-party material and the context of any job live outside this repo.
+Third-party skills installed as-is live outside this repo; copies I keep live here,
+with their source noted in `claude/third_party`. Any job's context lives outside too.
 `ca` lists accounts; `ca work` or `ca me` starts Claude Code with that profile and
 passes arguments through. `work` is a link to `~/.claude`.
 On every start, `ca` links the shared skills and rules into the account.
