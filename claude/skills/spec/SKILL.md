@@ -30,7 +30,7 @@ Point checks only: `grep -n`, `sed -n 'A,Bp'`, `ls`, `git status`. Never ask to 
 ### Last part
 - Unit tests go here and cover our own code only, not behavior the library already tests (React Aria, Sonner, Tiptap…).
 - Browser checks only for our code and the integration. Never re-test library behavior or invented cases. Never against staging or production (PHI).
-- Heavy harness checks (quality, e2e, impact, test-matrix) run once here, before the final commit.
+- Reserve heavy harness checks (quality, e2e, impact, test-matrix) for this part, before the final commit, and run them only when Noé says to. Report them as pending until then.
 - Commits happen only here.
 
 ## Global rules (include the ones that apply)

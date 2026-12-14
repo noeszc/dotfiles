@@ -7,3 +7,6 @@ Icon
 
 # env
 zsh/secrets.zsh
+
+# local output
+output/
