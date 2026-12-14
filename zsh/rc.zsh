@@ -28,6 +28,7 @@ source_if_exists $DOTFILES/zsh/secrets.zsh
 source_if_exists $DOTFILES/zsh/git.zsh
 source_if_exists ~/.fzf.zsh
 source_if_exists $DOTFILES/zsh/aliases.zsh
+source_if_exists $DOTFILES/zsh/claude.zsh
 source_if_exists $DOTFILES/zsh/node.zsh
 
 if type "zoxide" > /dev/null; then
