@@ -1,0 +1,11 @@
+#!/bin/sh
+# set the agent mark on this tmux window
+[ -n "$TMUX_PANE" ] || exit 0
+case "$1" in
+  working) mark='*' ;;
+  waiting) mark='!' ;;
+  done) mark='ok' ;;
+  *) tmux set -wu -t "$TMUX_PANE" @agent 2>/dev/null; exit 0 ;;
+esac
+tmux set -w -t "$TMUX_PANE" @agent "$mark" 2>/dev/null
+exit 0

@@ -8,7 +8,7 @@ Copied (not linked) so they can be adapted. To check upstream changes, diff agai
 | api-design | skills.kitlangton.com | - | none, copied 2026-12-13 | no; no license stated; personal copy |
 | decisions | skills.kitlangton.com | - | none, copied 2026-12-13 | no; no license stated; personal copy |
 
-All MIT. Licenses in this folder.
+MIT unless the row says otherwise. Licenses in this folder.
 
 ## Installed outside this repo
 
