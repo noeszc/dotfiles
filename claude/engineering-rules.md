@@ -102,13 +102,23 @@ Una conversión obligatoria la hace una sola pieza: la que arma el resultado. Lo
 - Por qué: si cada llamador convierte antes de llamar, el siguiente que se agregue lo va a olvidar.
 - Mal: cada adaptador llama `toWire(html)` y luego arma sus variables.
 - Bien: `buildVariables(id, html)` convierte adentro; ningún adaptador conoce `toWire`.
-- Cómo se revisa: el convertidor solo se llama desde su archivo dueño.
+- Si lo que se transforma al guardar se revierte al leer, el mismo dueño expone un par leer/escribir y el tipo lo exige: una sola entrada en cada dirección, para que ningún camino de carga se la salte.
+- Mal (ida y vuelta): se convierte al guardar, y una de las pantallas que cargan lee lo guardado sin revertirlo.
+- Bien (ida y vuelta): lo guardado tiene un tipo propio que solo la lectura del par sabe abrir.
+- Cómo se revisa: el convertidor solo se llama desde su archivo dueño. Si hay vuelta, cada camino de carga pasa por la lectura del par; el tipo guardado no se puede usar sin ella.
 
 ### guard-what-types-cannot
 Cuando el tipo no alcanza a cerrar el hueco, lo cierra una prueba de arquitectura: recorre el código y truena si el patrón aparece fuera de su archivo dueño.
 - Por qué: hay huecos que el compilador no ve, como un campo que el esquema declara como texto simple.
 - Bien: la prueba lista los archivos permitidos y falla con cualquier otro que arme el objeto a mano.
 - Cómo se revisa: la prueba existe, y al volver a poner la línea vieja en un archivo, falla.
+
+### encode-the-invariant
+Se escribe la condición que de verdad importa, no una que se le parece.
+- Por qué: la condición parecida coincide en los casos de prueba y falla en los que el usuario arma desde la pantalla.
+- Mal: revisar "la tabla tiene filas" cuando lo que importa es "todas las filas cubren el mismo número de columnas".
+- Bien: la condición dice la regla tal cual, y se prueba con lo que el usuario puede provocar desde la UI: combinar, borrar, pegar, deshacer.
+- Cómo se revisa: por cada condición nueva, escribir en una frase la regla que protege y señalar la prueba que la rompe como lo haría el usuario.
 
 ### one-rule-one-place
 Si varios caminos deben decidir lo mismo, todos leen una sola función. La condición no se repite en cada uno.
@@ -151,7 +161,10 @@ Los valores fijos viven en constantes con nombre.
 Un dato vive en un solo lugar. Lo demás se deriva.
 - Por qué: dos copias terminan diciendo cosas distintas.
 - Mal: copiar a estado local algo que ya vive en el store.
-- Cómo se revisa: por cada estado local o ref nuevo, decir de quién es ese dato.
+- Si un motor o librería ya mantiene ese dato en todas sus operaciones (anchos, posiciones, ids), se lee de su modelo. Un estado propio al lado se desfasa en la primera operación que no se replicó.
+- Mal: un arreglo propio de anchos de columna junto a la tabla del motor, que se desfasa al insertar o borrar una columna.
+- Bien: leer los anchos del modelo del motor, que ya los ajusta en cada operación.
+- Cómo se revisa: por cada estado local o ref nuevo, decir de quién es ese dato. Si acompaña a una estructura de un motor, decir por qué el modelo del motor no alcanza.
 
 ---
 
@@ -163,6 +176,13 @@ Una abstracción se gana con una necesidad real. Nada de interfaces, puertos o c
 - Mal: una interfaz con una sola implementación y ningún plan de otra.
 - Bien: código directo; se extrae cuando aparece el segundo caso real.
 - Cómo se revisa: cada interfaz o capa nueva señala sus dos usos reales.
+
+### ask-the-owner
+Si otro módulo define una regla (qué cuenta como X), se le pide por un puerto inyectado. No se copia su definición ni se importan sus internos.
+- Por qué: la copia se queda vieja cuando el dueño cambia la regla, y el import de internos amarra los dos módulos.
+- Mal: repetir aquí la condición de "documento terminado", o importar la función interna del módulo que la define.
+- Bien: recibir `isFinished(doc)` por un puerto que el módulo dueño implementa. Este puerto sí se gana: la regla tiene otro dueño.
+- Cómo se revisa: ninguna condición del diff repite una que vive en otro módulo, y ningún import entra a los internos de otro módulo.
 
 ### group-by-feature
 El código se agrupa por lo que hace, no por capa técnica.
@@ -433,6 +453,13 @@ Cada vista y cada regla dice qué hace sin datos, sin permisos, sin configuraci�
 ### limits
 Cada entrada tiene decidido su máximo, su mínimo y qué pasa al pasarse, igual que el servidor.
 - Cómo se revisa: prueba en el límite y uno arriba.
+
+### check-every-reader
+Un cambio en datos compartidos se verifica en cada lugar que los lee, no solo donde se quería el arreglo.
+- Por qué: el arreglo se ve bien en la pantalla que se estaba viendo y rompe otra app, otro tema o la impresión, que leen el mismo dato.
+- Mal: cambiar cómo se guarda un estilo y probar solo en el editor.
+- Bien: listar quién lee ese dato (otras apps, temas, impresión, exportes) y probar en cada uno.
+- Cómo se revisa: el cambio trae la lista de lectores del dato y la prueba o captura de cada uno.
 
 ---
 
