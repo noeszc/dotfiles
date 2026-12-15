@@ -1,5 +1,5 @@
 # --- Visual Theme
-theme = dark:evergarden-fall-green,light:evergarden-spring-green
+theme = light:modus-operandi,dark:modus-vivendi
 
 # --- Font Configuration
 # font-family              = CommitMono
@@ -11,7 +11,7 @@ font-style-italic        = false
 font-style-bold          = false
 font-style-bold-italic   = false
 font-synthetic-style     = false
-font-thicken             = false
+font-thicken             = true
 
 # --- Window & Layout
 # window-padding-x         = 10

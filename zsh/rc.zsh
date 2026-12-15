@@ -22,6 +22,8 @@ fi
 
 zplug load
 
+ZSH_HIGHLIGHT_STYLES[comment]='fg=8'
+
 source_if_exists $HOME/.env.sh
 source_if_exists $HOME/.cargo/bin
 source_if_exists $DOTFILES/zsh/secrets.zsh

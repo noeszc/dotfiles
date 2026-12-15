@@ -13,6 +13,10 @@
 
 [delta]
     line-numbers = true
+    syntax-theme = ansi
+    line-numbers-zero-style = 8
+    line-numbers-minus-style = 1
+    line-numbers-plus-style = 2
 
 [interactive]
     diffFilter = delta --color-only

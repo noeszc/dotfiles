@@ -22,20 +22,9 @@ require("noeszc.keymaps")
 require("lazy").setup({
 	spec = {
 		{
-			"everviolet/nvim",
-			name = "evergarden",
+			"miikanissi/modus-themes.nvim",
 			lazy = false,
 			priority = 1000,
-			opts = {
-				theme = {
-					variant = "spring",
-					accent = "green",
-				},
-			},
-			config = function(_, opts)
-				require("evergarden").setup(opts)
-				vim.cmd.colorscheme("evergarden")
-			end,
 		},
 		-- --- sync colorscheme with system dark/light mode
 		{
@@ -43,28 +32,12 @@ require("lazy").setup({
 			opts = {
 				update_interval = 1000,
 				set_dark_mode = function()
-					require("evergarden").setup({
-						theme = { variant = "fall", accent = "green" },
-						editor = {
-							transparent_background = false,
-							sign = { color = "none" },
-							float = { color = "mantle", solid_border = false },
-							completion = { color = "surface0" },
-						},
-					})
-					vim.cmd.colorscheme("evergarden")
+					vim.o.background = "dark"
+					vim.cmd.colorscheme("modus_vivendi")
 				end,
 				set_light_mode = function()
-					require("evergarden").setup({
-						theme = { variant = "spring", accent = "green" },
-						editor = {
-							transparent_background = false,
-							sign = { color = "none" },
-							float = { color = "mantle", solid_border = false },
-							completion = { color = "surface0" },
-						},
-					})
-					vim.cmd.colorscheme("evergarden")
+					vim.o.background = "light"
+					vim.cmd.colorscheme("modus_operandi")
 				end,
 			},
 		},
@@ -93,5 +66,5 @@ require("lazy").setup({
 		{ import = "plugins" },
 	},
 	defaults = { lazy = false },
-	install = { colorscheme = { "tokyonight-moon" } },
+	install = { colorscheme = { "modus_operandi" } },
 })
