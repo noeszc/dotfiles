@@ -1,2 +1,3 @@
 $DOTFILES/tmux/tmux.conf=$HOME/.tmux.conf
 $DOTFILES/tmux/plugins=$HOME/.config/tmux/plugins
+$DOTFILES/tmux/agent-mark=$HOME/.config/tmux/agent-mark

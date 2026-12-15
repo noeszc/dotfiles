@@ -22,12 +22,15 @@ fi
 
 zplug load
 
+ZSH_HIGHLIGHT_STYLES[comment]='fg=8'
+
 source_if_exists $HOME/.env.sh
 source_if_exists $HOME/.cargo/bin
 source_if_exists $DOTFILES/zsh/secrets.zsh
 source_if_exists $DOTFILES/zsh/git.zsh
 source_if_exists ~/.fzf.zsh
 source_if_exists $DOTFILES/zsh/aliases.zsh
+source_if_exists $DOTFILES/zsh/claude.zsh
 source_if_exists $DOTFILES/zsh/node.zsh
 
 if type "zoxide" > /dev/null; then
@@ -47,4 +50,6 @@ export VISUAL=nvim
 export EDITOR=nvim
 export PATH="$HOME/.local/bin:$PATH:/usr/local/sbin:$DOTFILES"
 
-
+# fnm and path_helper prepend their own dirs, so put openjdk and pnpm (set in env.zsh) back in front
+[ -n "$PNPM_HOME" ] && path=("$PNPM_HOME/bin" ${path:#$PNPM_HOME/bin})
+[ -d /opt/homebrew/opt/openjdk ] && path=(/opt/homebrew/opt/openjdk/bin ${path:#/opt/homebrew/opt/openjdk/bin})

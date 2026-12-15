@@ -43,6 +43,11 @@ bash install/packages.sh
 Runs `brew bundle` against `install/Brewfile` — installs all CLI tools and GUI
 apps (Ghostty, Raycast, Bitwarden, etc.).
 
+Spaceman requires Apple silicon and macOS 14 or later. Before opening it,
+disable any other window manager. Open Spaceman, grant Accessibility access in
+its setup tour, and select **Start Tiling**. Homebrew also installs its
+`spaceman` CLI.
+
 ### 5. Create symlinks
 
 ```bash
@@ -102,3 +107,14 @@ Each directory contains a `links.prop` that maps dotfiles → home directory pat
 | Install a new brew package | Add to `install/Brewfile`, run `brew bundle --file install/Brewfile` |
 | Switch work identity | Edit `~/.work.gitconfig` with new email |
 | New SSH key | Run `bash git/keygen.sh` |
+
+### Claude Code
+
+Own skills and `claude/AGENTS.md` are linked piece by piece from `claude/links.prop`.
+Third-party skills installed as-is live outside this repo; copies I keep live here,
+with their source noted in `claude/third_party`. Any job's context lives outside too.
+`ca` lists accounts; `ca work` or `ca me` starts Claude Code with that profile and
+passes arguments through. `work` is a link to `~/.claude`.
+On every start, `ca` links the shared skills and rules into the account.
+Settings, plugins and conversations stay per account, under `~/.claude-accounts/`.
+Env vars such as `ANTHROPIC_API_KEY` override account login; unset them for subscriptions.

@@ -4,16 +4,20 @@ Copied (not linked) so they can be adapted. To check upstream changes, diff agai
 
 | Skill | Source | Path | Commit | Adapted |
 | --- | --- | --- | --- | --- |
-| grilling | schneidenbach/skills | skills/grilling | c025c83cc8a0202aaab2774f4b3c2cc3f3b4b0ac | no |
-| grill-with-docs | schneidenbach/skills | skills/grill-with-docs | c025c83cc8a0202aaab2774f4b3c2cc3f3b4b0ac | no |
-| domain-modeling | schneidenbach/skills | skills/domain-modeling | c025c83cc8a0202aaab2774f4b3c2cc3f3b4b0ac | yes |
-| codex-code-review | schneidenbach/skills | skills/codex-code-review | c025c83cc8a0202aaab2774f4b3c2cc3f3b4b0ac | no |
-| undefect | andrew8088/skillz | skills/undefect | e9c0db85414618ddab0728ea47dad6b56925040f | no |
-| show-me | humanlayer/skills | plugins/show-me/skills/show-me | 653b6411c1f70c275a18e37673b042ff99f67ceb | yes |
 | visual-pr | humanlayer/skills | plugins/visual-pr/skills/visual-pr | 653b6411c1f70c275a18e37673b042ff99f67ceb | yes |
+| api-design | skills.kitlangton.com | - | none, copied 2026-12-13 | no; no license stated; personal copy |
+| decisions | skills.kitlangton.com | - | none, copied 2026-12-13 | no; no license stated; personal copy |
 
-Own skills (not third-party): spec.
+MIT unless the row says otherwise. Licenses in this folder.
 
-All MIT. Licenses in this folder.
+## Installed outside this repo
 
-The whole skills folder is linked in ../links.prop. Folders the Claude app writes there (synced/, .trash/) are ignored by skills/.gitignore.
+pstack skills live in `~/.claude/skills` and are tracked by `~/.agents/.skill-lock.json`, not by this repo. Installed on 2026-12-13 with:
+
+```bash
+npx skills add backnotprop/pstack -g -a claude-code -y --skill how --skill why --skill blast-radius --skill architect --skill figure-it-out --skill interrogate --skill swarm --skill statechart --skill tdd --skill correct --skill reflect --skill ketchup --skill unslop --skill technical-writing --skill sharpen --skill arena --skill bro
+```
+
+`arena` and `bro` are there because `architect`, `blast-radius` and `ketchup` call them.
+
+To update: `npx skills check` lists what changed upstream, `npx skills update` applies it.
