@@ -11,7 +11,7 @@ font-style-italic        = false
 font-style-bold          = false
 font-style-bold-italic   = false
 font-synthetic-style     = false
-font-thicken             = true
+font-thicken             = false
 
 # --- Window & Layout
 # window-padding-x         = 10
