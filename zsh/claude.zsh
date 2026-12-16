@@ -20,7 +20,7 @@ ca() {
         return
     fi
 
-    # mirror shared skills and rules, drop dead links
+    # mirror shared skills, drop dead links
     command mkdir -p "$config_dir/skills" || return
     command rm -f "$config_dir"/skills/*(N-@)
     local skill
