@@ -28,7 +28,6 @@ ca() {
         [[ "${skill:t}" == synced ]] && continue
         command ln -sfn "$skill" "$config_dir/skills/${skill:t}"
     done
-    [[ -e "$shared/CLAUDE.md" ]] && command ln -sfn "$shared/CLAUDE.md" "$config_dir/CLAUDE.md"
 
     CLAUDE_CONFIG_DIR="$config_dir" command claude "$@"
 }
