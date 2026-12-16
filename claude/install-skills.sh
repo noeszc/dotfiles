@@ -19,7 +19,7 @@ for skill in $skills; do
   args="$args --skill $skill"
 done
 # shellcheck disable=SC2086
-npx -y skills add backnotprop/pstack -g -a claude-code -y $args || {
+npx -y skills add backnotprop/pstack -g -a claude-code -y --no-telemetry $args || {
   echo "npx skills add failed" >&2
   exit 1
 }
