@@ -6,7 +6,7 @@ name=$1; designer_dir=$2; executor_dir=$3; account=${4:-work}
 case "$name" in ''|*[!a-zA-Z0-9_-]*) echo "agent-pair: use letters, digits, - or _ in the name" >&2; exit 1 ;; esac
 [ -d "$designer_dir" ] || { echo "agent-pair: missing $designer_dir" >&2; exit 1; }
 [ -d "$executor_dir" ] || { echo "agent-pair: missing $executor_dir" >&2; exit 1; }
-handoff="${TMPDIR:-/tmp}/agent-handoff/$name"
+handoff="${TMPDIR:-/tmp}"; handoff="${handoff%/}/agent-handoff/$name"
 mkdir -p "$handoff" && : > "$handoff/prompt.txt" && : > "$handoff/result.txt"
 designer=$(tmux new-window -P -F '#{pane_id}' -n "$name" -c "$designer_dir" -e "AGENT_HANDOFF=$handoff" -e "AGENT_ROLE=designer")
 executor=$(tmux split-window -h -l 50% -P -F '#{pane_id}' -t "$designer" -c "$executor_dir" -e "AGENT_HANDOFF=$handoff" -e "AGENT_ROLE=executor")
