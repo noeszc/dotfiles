@@ -1,30 +1,43 @@
 #!/bin/sh
-# Install the pstack skills for Claude Code, user-wide.
+# Install every pstack skill for Claude Code, user-wide.
 set -u
 
-skills="how why blast-radius architect figure-it-out interrogate swarm statechart tdd correct reflect ketchup unslop technical-writing sharpen arena bro"
+lock="$HOME/.agents/.skill-lock.json"
 
 # use fnm's node when this shell has not loaded it
 if ! command -v npx >/dev/null 2>&1 && command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env)"
 fi
+
+# node and jq come from install/setup.sh
 if ! command -v npx >/dev/null 2>&1; then
   echo "Falta node: corre install/setup.sh" >&2
   exit 1
 fi
+if ! command -v jq >/dev/null 2>&1; then
+  echo "Falta jq: corre install/setup.sh" >&2
+  exit 1
+fi
 
-# one --skill per name; running it again installs the same set
-args=""
-for skill in $skills; do
-  args="$args --skill $skill"
-done
-# shellcheck disable=SC2086
-npx -y skills add backnotprop/pstack -g -a claude-code -y --no-telemetry $args || {
+# quoted so the shell hands '*' to skills, which reads it as all skills
+npx -y skills add backnotprop/pstack -g -a claude-code -y --no-telemetry --skill '*' || {
   echo "npx skills add failed" >&2
   exit 1
 }
 
-# every skill must be in ~/.claude/skills
+# every pstack skill in the lock must be in ~/.claude/skills
+if [ ! -f "$lock" ]; then
+  echo "No skill lock at $lock" >&2
+  exit 1
+fi
+skills=$(jq -r '.skills | to_entries[] | select(.value.source == "backnotprop/pstack") | .key' "$lock") || {
+  echo "Could not read $lock" >&2
+  exit 1
+}
+if [ -z "$skills" ]; then
+  echo "No pstack skills in $lock" >&2
+  exit 1
+fi
 missing=""
 for skill in $skills; do
   [ -f "$HOME/.claude/skills/$skill/SKILL.md" ] || missing="$missing $skill"
