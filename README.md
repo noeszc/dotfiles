@@ -24,39 +24,27 @@ cd ~/dotfiles
 > If you haven't set up SSH keys yet, clone with HTTPS instead:
 > `git clone https://github.com/noeszc/dotfiles.git ~/dotfiles`
 
-### 3. Install Homebrew
+### 3. Run the setup
 
 ```bash
-bash install/homebrew.sh
+bash install/setup.sh
 ```
 
-When it finishes, the installer prints a few `echo` commands — **run them**.
-They add Homebrew to your `.zprofile` so it's available in future sessions.
-Then open a new terminal window before continuing.
+It stops at the first step that fails and names it. In order, it:
 
-### 4. Install packages
+- runs `git submodule init` and `git submodule update` for the tmux plugin manager;
+- runs `install/homebrew.sh`, which installs Homebrew, then loads `brew` into the same shell (`zsh/rc.zsh` loads it in every new shell);
+- runs `install/packages.sh`: `brew bundle` against `install/Brewfile`, then node LTS through `fnm` if no version is installed;
+- runs `install/bootsrap.sh`: symlinks every `links.prop` entry into your home directory and installs the pstack skills. If a file already exists it asks what to do (skip / overwrite / backup). It lists any failure with the command to retry it.
 
-```bash
-bash install/packages.sh
-```
-
-Runs `brew bundle` against `install/Brewfile` — installs all CLI tools and GUI
-apps (Ghostty, Raycast, Bitwarden, etc.).
+Homebrew asks for your password. To run one step alone, call that script with `bash`.
 
 Spaceman requires Apple silicon and macOS 14 or later. Before opening it,
 disable any other window manager. Open Spaceman, grant Accessibility access in
 its setup tour, and select **Start Tiling**. Homebrew also installs its
 `spaceman` CLI.
 
-### 5. Create symlinks
-
-```bash
-bash install/bootsrap.sh
-```
-
-Reads every `links.prop` file in the repo and symlinks each entry into your home directory. If a file already exists it will ask what to do (skip / overwrite / backup).
-
-### 6. Generate an SSH key
+### 4. Generate an SSH key
 
 ```bash
 bash git/keygen.sh
@@ -68,7 +56,7 @@ prints the public key ready to paste into GitHub.
 See [git/README.md](git/README.md) for full details on the identity setup,
 including how to add a separate work commit identity.
 
-### 7. Apply macOS settings
+### 5. Apply macOS settings
 
 ```bash
 bash install/macos.sh
@@ -79,7 +67,7 @@ column view, and disables the Spotlight shortcut (for Raycast).
 
 > Requires sudo. Log out and back in for all changes to take effect.
 
-### 8. Restart
+### 6. Restart
 
 Log out and back in (or reboot) so all system-level changes apply cleanly.
 

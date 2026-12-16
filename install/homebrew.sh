@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || exit 1
 
 echo ""
-echo "Homebrew installed. Follow the instructions above to add it to your PATH,"
-echo "then open a new terminal and run: bash install/packages.sh"
+echo "Homebrew installed. install/setup.sh loads it and continues on its own."

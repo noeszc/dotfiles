@@ -4,6 +4,13 @@ source_if_exists () {
     fi
 }
 
+# Homebrew on PATH, so the installer's .zprofile lines are not needed
+if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv zsh)"
+fi
+
 export ZPLUG_HOME=$(brew --prefix)/opt/zplug
 if [ -f $ZPLUG_HOME/init.zsh ]; then
     source $ZPLUG_HOME/init.zsh
