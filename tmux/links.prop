@@ -1,3 +1,5 @@
 $DOTFILES/tmux/tmux.conf=$HOME/.tmux.conf
 $DOTFILES/tmux/plugins=$HOME/.config/tmux/plugins
 $DOTFILES/tmux/agent-mark=$HOME/.config/tmux/agent-mark
+$DOTFILES/tmux/agent-pair=$HOME/.config/tmux/agent-pair
+$DOTFILES/tmux/agent-send=$HOME/.config/tmux/agent-send

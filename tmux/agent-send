@@ -1,0 +1,20 @@
+#!/bin/sh
+# paste a handoff into the other pane, without Enter
+window=$2
+handoff=$(tmux show -wv -t "$window" @handoff 2>/dev/null)
+pair=$(tmux show -wv -t "$window" @pair 2>/dev/null)
+[ -n "$handoff" ] && [ -n "$pair" ] || { tmux display "agent-send: this window is not an agent pair"; exit 0; }
+case "$1" in
+  prompt) file="$handoff/prompt.txt"; target=$(tmux show -wv -t "$window" @executor) ;;
+  result) file="$handoff/result.txt"; target=$(tmux show -wv -t "$window" @designer) ;;
+  *) tmux display "agent-send: use prompt or result"; exit 0 ;;
+esac
+[ -s "$file" ] || { tmux display "agent-send: $file is empty"; exit 0; }
+buffer="agent-$pair"
+if [ "$1" = prompt ]; then
+  tmux load-buffer -b "$buffer" "$file"
+else
+  printf 'Lee el resultado en %s' "$file" | tmux load-buffer -b "$buffer" -
+fi
+tmux paste-buffer -p -r -d -b "$buffer" -t "$target"
+tmux select-pane -t "$target"
