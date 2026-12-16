@@ -143,9 +143,25 @@ create_env_file () {
     fi
 }
 
+failed=()
+
 install_dotfiles
+
+# pstack skills; a failure is kept for the summary
+if ! sh "$DOTFILES/claude/install-skills.sh"; then
+  failed+=("pstack skills, retry with: sh $DOTFILES/claude/install-skills.sh")
+fi
+
 create_env_file
 
 echo ''
 echo ''
+
+# report every failure and exit with error
+if [ ${#failed[@]} -gt 0 ]; then
+  for item in "${failed[@]}"; do
+    printf "\r\033[2K  [\033[0;31mFAIL\033[0m] %s\n" "$item"
+  done
+  exit 1
+fi
 success 'All installed!'

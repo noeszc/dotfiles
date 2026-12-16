@@ -20,7 +20,7 @@ ca() {
         return
     fi
 
-    # mirror shared skills and rules, drop dead links
+    # mirror shared skills, drop dead links
     command mkdir -p "$config_dir/skills" || return
     command rm -f "$config_dir"/skills/*(N-@)
     local skill
@@ -28,7 +28,7 @@ ca() {
         [[ "${skill:t}" == synced ]] && continue
         command ln -sfn "$skill" "$config_dir/skills/${skill:t}"
     done
-    [[ -e "$shared/CLAUDE.md" ]] && command ln -sfn "$shared/CLAUDE.md" "$config_dir/CLAUDE.md"
 
     CLAUDE_CONFIG_DIR="$config_dir" command claude "$@"
 }
+alias pair="$HOME/.config/tmux/agent-pair"
