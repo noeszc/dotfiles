@@ -30,6 +30,8 @@ Run a lens only when its flag says so.
 
 ## 2. Lenses (parallel subagents, model sonnet)
 
+Run the lenses in at most 3 subagents (model sonnet): (1) Promise, Precedent, Readiness; (2) Construction, Tests, Blast radius; (3) Concurrency, Project. Skip a group whose lenses are all off by the triage flags. Do not pass the whole diff.patch to a group. From the main thread, write a slice per group with one command, without reading it: git -C <worktree> diff --merge-base origin/<base> HEAD -- <files of that group's areas> > <context>/slice-<n>.patch. Each group reads its slice and opens other files in the worktree only when following a path. Blast radius may grep the whole worktree but reads only the hits.
+
 Each lens gets the triage output, diff.patch and the worktree path, reads only what it needs, and returns at most 5 candidates as: file:line | claim | when it happens to a user | evidence so far.
 Skip lines the PR did not touch, unless the PR makes them worse. Skip style that no repo rule asks for.
 For each lens it applies, it quotes one rule from that lens's SKILL.md, word for word, with the file path. A lens with no quote counts as not run.
