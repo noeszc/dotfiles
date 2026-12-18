@@ -7,7 +7,7 @@ model: sonnet
 
 # pr-review
 
-Review someone else's PR like a careful senior reviewer, at the lowest token cost that still proves each finding. The output is a draft for the user. Never post, approve, request changes, resolve threads or push.
+Review someone else's PR like a careful senior reviewer, with every step below run in order. The output is a draft for the user. Never post, approve, request changes, resolve threads or push. Never skip a step to save tokens; small diffs take the small path in section 1. If a step cannot run, stop and tell the user.
 
 ## 0. Context (no model work)
 
@@ -18,6 +18,8 @@ Review someone else's PR like a careful senior reviewer, at the lowest token cos
 5. If the script warns about a large PR, show the user areas.txt (changed lines per folder) and ask which paths to review. Suggest domain and application folders first. Run the script again with those paths; it reuses the worktree.
 
 ## 1. Triage (one subagent, model sonnet)
+
+Small path: if changed lines are 400 or fewer, launch one subagent (model sonnet) that does the triage and then every lens its flags call for, reading each lens's SKILL.md as section 2 says. It returns the same candidate format. Otherwise run sections 1 and 2 as written.
 
 Give it pr.json, files.txt and diff.patch. It returns, in under 40 lines:
 - intent: what the PR says it does, in one sentence, from the title, body and tickets;
@@ -42,6 +44,7 @@ Skip lines the PR did not touch, unless the PR makes them worse. Skip style that
 
 Read ~/.claude/skills/interrogate/SKILL.md and run it on the candidate list, not on the whole PR. A candidate survives only if a run proves it (a failing test, a script, a reproduction in the worktree) or the code path is quoted end to end with file:line and no step is guessed. Drop the rest. Drop anything already raised in review-comments.txt or discussion.txt. Drop anything the PR body lists as out of scope or follow-up. Keep at most 6.
 
+- Read ~/.claude/skills/interrogate/SKILL.md and apply it to the candidate list.
 - The chosen paths limit what is reported, not what is read. Before keeping an open question, grep the whole worktree for the answer (where a flag, config or dependency is loaded, who calls this). If the code answers it, turn it into a finding or drop it.
 - Rank by which way it fails for the doctor. Hiding something true (a user who is there, a signature, a newer version) outranks showing something stale. A failure on the safe side is at most a nit.
 - Drop anything that starts from a condition no code path produces today ("in case the id arrives late"). Speculation is not a nit.
@@ -53,6 +56,6 @@ Write the draft in plain Spanish, keeping code, file paths and identifiers as th
 - One line on what the PR does well.
 - Findings, most severe first. Each: file:line, what goes wrong and for whom, how it was proven, and a suggested direction. Prefix minor ones with "Nit:".
 - Open questions, phrased as questions.
-- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran.
+- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done.
 
 Remove the worktree with `${CLAUDE_SKILL_DIR}/pr-review.sh --clean <number>` only when the user asks.
