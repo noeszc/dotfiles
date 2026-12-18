@@ -19,7 +19,7 @@ Review someone else's PR like a careful senior reviewer, with every step below r
 
 ## 1. Triage (one subagent, model sonnet)
 
-Small path: if changed lines are 400 or fewer, launch one subagent (model sonnet) that does the triage and then every lens its flags call for, reading each lens's SKILL.md as section 2 says. Give it the full path of every lens SKILL.md it may need: ~/.claude/skills/blast-radius/SKILL.md, ~/.claude/skills/principle-type-system-discipline/SKILL.md, ~/.claude/skills/principle-model-the-domain/SKILL.md, ~/.claude/skills/principle-test-behavior-not-implementation/SKILL.md. It must open each one before applying that lens. It returns the same candidate format. Otherwise run sections 1 and 2 as written.
+Small path: if changed lines are 400 or fewer, launch one subagent (model sonnet) that does the triage and then every lens its flags call for, reading each lens's SKILL.md as section 2 says. Give it the full path of every lens SKILL.md it may need: ~/.claude/skills/blast-radius/SKILL.md, ~/.claude/skills/principle-type-system-discipline/SKILL.md, ~/.claude/skills/principle-model-the-domain/SKILL.md, ~/.claude/skills/principle-test-behavior-not-implementation/SKILL.md. It must open each one before applying that lens. For each lens it applies, it quotes one rule from that lens's SKILL.md, word for word, with the file path. A lens with no quote counts as not run. It returns the same candidate format. Otherwise run sections 1 and 2 as written.
 
 Give it pr.json, files.txt and diff.patch. It returns, in under 40 lines:
 - intent: what the PR says it does, in one sentence, from the title, body and tickets;
@@ -32,6 +32,7 @@ Run a lens only when its flag says so.
 
 Each lens gets the triage output, diff.patch and the worktree path, reads only what it needs, and returns at most 5 candidates as: file:line | claim | when it happens to a user | evidence so far.
 Skip lines the PR did not touch, unless the PR makes them worse. Skip style that no repo rule asks for.
+For each lens it applies, it quotes one rule from that lens's SKILL.md, word for word, with the file path. A lens with no quote counts as not run.
 
 - Promise (always): does the diff do what the intent says, all of it and nothing unrelated? Check the PR body and tickets. Look for missing pieces, half-done paths and scope creep. Anything the PR body lists as out of scope, follow-up or known limitation is acknowledged: do not raise it as a finding. Mention it in the note for the user only if the PR makes it worse.
 - Blast radius (always): read ~/.claude/skills/blast-radius/SKILL.md and follow it on the triage areas.
@@ -57,6 +58,6 @@ Write the draft in plain Spanish, keeping code, file paths and identifiers as th
 - One line on what the PR does well.
 - Findings, most severe first. Each: file:line, what goes wrong and for whom, how it was proven, and a suggested direction. Prefix minor ones with "Nit:".
 - Open questions, phrased as questions.
-- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done. Say which model the main thread ran on.
+- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done. List each lens with its quote, or say it did not run. Say which model the main thread ran on.
 
 Remove the worktree with `${CLAUDE_SKILL_DIR}/pr-review.sh --clean <number>` only when the user asks.
