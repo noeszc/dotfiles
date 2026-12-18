@@ -19,7 +19,7 @@ Review someone else's PR like a careful senior reviewer, with every step below r
 
 ## 1. Triage (one subagent, model sonnet)
 
-Small path: if changed lines are 400 or fewer, launch one subagent (model sonnet) that does the triage and then every lens its flags call for, reading each lens's SKILL.md as section 2 says. It returns the same candidate format. Otherwise run sections 1 and 2 as written.
+Small path: if changed lines are 400 or fewer, launch one subagent (model sonnet) that does the triage and then every lens its flags call for, reading each lens's SKILL.md as section 2 says. Give it the full path of every lens SKILL.md it may need: ~/.claude/skills/blast-radius/SKILL.md, ~/.claude/skills/principle-type-system-discipline/SKILL.md, ~/.claude/skills/principle-model-the-domain/SKILL.md, ~/.claude/skills/principle-test-behavior-not-implementation/SKILL.md. It must open each one before applying that lens. It returns the same candidate format. Otherwise run sections 1 and 2 as written.
 
 Give it pr.json, files.txt and diff.patch. It returns, in under 40 lines:
 - intent: what the PR says it does, in one sentence, from the title, body and tickets;
@@ -40,7 +40,9 @@ Skip lines the PR did not touch, unless the PR makes them worse. Skip style that
 - Concurrency (if concurrency): ordering, cancellation, stale responses, double submits, cleanup. Everything started is stopped: listeners, timers, observers, workers. If formal_model, read ~/.claude/skills/statechart/SKILL.md, run the model and check that it matches the code. With concurrency and no model, raise it as a question, not a defect.
 - Project (if project_lenses): read the file in lenses.path and apply it. Cite the repo doc each rule points to.
 
-## 3. Verify
+## 3. Verify (one subagent, model sonnet)
+
+Launch one subagent (model sonnet) with the candidate list, the worktree path and the context folder. It does everything below and returns the survivors in the candidate format, plus what it dropped and why. Temporary tests go in the worktree and are deleted before it returns; the worktree must be clean. The main thread does not read code in this step.
 
 Read ~/.claude/skills/interrogate/SKILL.md and run it on the candidate list, not on the whole PR. A candidate survives only if a run proves it (a failing test, a script, a reproduction in the worktree) or the code path is quoted end to end with file:line and no step is guessed. Drop the rest. Drop anything already raised in review-comments.txt or discussion.txt. Drop anything the PR body lists as out of scope or follow-up. Keep at most 6.
 
@@ -55,6 +57,6 @@ Write the draft in plain Spanish, keeping code, file paths and identifiers as th
 - One line on what the PR does well.
 - Findings, most severe first. Each: file:line, what goes wrong and for whom, how it was proven, and a suggested direction. Prefix minor ones with "Nit:".
 - Open questions, phrased as questions.
-- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done.
+- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done. Say which model the main thread ran on.
 
 Remove the worktree with `${CLAUDE_SKILL_DIR}/pr-review.sh --clean <number>` only when the user asks.
