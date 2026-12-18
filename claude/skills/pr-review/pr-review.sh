@@ -1,11 +1,37 @@
 #!/bin/sh
 # Prepare a PR for review: worktree, deps and context files.
 set -eu
-usage() { echo "usage: pr-review.sh <number> [path ...] | pr-review.sh --clean <number>" >&2; exit 1; }
+usage() { echo "usage: pr-review.sh <number> [path ...] | --clean <number> | --post <number> | --submit <number> approve|comment|changes" >&2; exit 1; }
 [ $# -ge 1 ] || usage
 git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "run it inside a git repo" >&2; exit 1; }
 main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 name="$(basename "$main")"
+ctxdir() { d="${TMPDIR:-/tmp}"; echo "${d%/}/pr-review/$name-$1"; }
+# post the draft as a pending review only the user sees
+if [ "$1" = "--post" ]; then
+  [ $# -eq 2 ] || usage
+  ctx="$(ctxdir "$2")"
+  [ -f "$ctx/review.json" ] || { echo "no review.json in $ctx" >&2; exit 1; }
+  head="$(git -C "$main" rev-parse --verify -q "refs/pr-review/$2")" || { echo "run the review first" >&2; exit 1; }
+  jq --arg sha "$head" '{commit_id: $sha, body: .body, comments: [.comments[] | {path, line, side: "RIGHT", body}]}' "$ctx/review.json" > "$ctx/payload.json"
+  if ! gh api --method POST "repos/{owner}/{repo}/pulls/$2/reviews" --input "$ctx/payload.json" --jq .html_url; then
+    echo "inline comments rejected; moving them to the body" >&2
+    jq --arg sha "$head" '{commit_id: $sha, body: (.body + "\n\n" + ([.comments[] | "`\(.path):\(.line)` \(.body)"] | join("\n\n")))}' "$ctx/review.json" > "$ctx/payload.json"
+    gh api --method POST "repos/{owner}/{repo}/pulls/$2/reviews" --input "$ctx/payload.json" --jq .html_url
+  fi
+  exit 0
+fi
+# submit the pending review with the event the user chose
+if [ "$1" = "--submit" ]; then
+  [ $# -eq 3 ] || usage
+  case "$3" in approve) ev=APPROVE ;; comment) ev=COMMENT ;; changes) ev=REQUEST_CHANGES ;; *) usage ;; esac
+  id="$(gh api "repos/{owner}/{repo}/pulls/$2/reviews" --jq '[.[] | select(.state == "PENDING")][0].id')"
+  [ -n "$id" ] && [ "$id" != "null" ] || { echo "no pending review on #$2" >&2; exit 1; }
+  # keep edits made on GitHub while pending
+  body="$(gh api "repos/{owner}/{repo}/pulls/$2/reviews/$id" --jq .body)"
+  gh api --method POST "repos/{owner}/{repo}/pulls/$2/reviews/$id/events" -f event="$ev" -f body="$body" --jq .html_url
+  exit 0
+fi
 # remove the review worktree and its ref
 if [ "$1" = "--clean" ]; then
   [ $# -eq 2 ] || usage
@@ -17,13 +43,15 @@ fi
 num="$1"; shift
 [ $# -gt 0 ] || set -- .
 tree="$main.wt/review-$num"
-ctx="${TMPDIR:-/tmp}"; ctx="${ctx%/}/pr-review/$name-$num"
+ctx="$(ctxdir "$num")"
 command mkdir -p "$ctx"
 # PR data from GitHub, no model tokens
 gh pr view "$num" --json number,title,body,author,url,baseRefName,headRefName,additions,deletions,changedFiles,files,commits,labels > "$ctx/pr.json"
 jq -r '.title + "\n" + .body' "$ctx/pr.json" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+' | sort -u > "$ctx/tickets.txt" || true
 gh pr view "$num" --comments > "$ctx/discussion.txt" || true
 gh api "repos/{owner}/{repo}/pulls/$num/comments" --jq '.[] | "\(.path):\(.line // .original_line) \(.user.login): \(.body)"' > "$ctx/review-comments.txt" || true
+# CI status, read later against the diff
+gh pr checks "$num" > "$ctx/checks.txt" 2>&1 || true
 # nearest REVIEW.md above the repo holds project lenses
 command rm -f "$ctx/lenses.path"
 dir="$main"
