@@ -35,4 +35,4 @@ alias pair="$HOME/.config/tmux/agent-pair"
 alias pr-review="$HOME/.claude/skills/pr-review/pr-review.sh"
 
 # review a PR in a session that starts on sonnet
-review-pr() { claude --model sonnet "/pr-review $*"; }
+review-pr() { claude --model sonnet --strict-mcp-config "/pr-review $*"; }
