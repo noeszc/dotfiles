@@ -32,3 +32,4 @@ ca() {
     CLAUDE_CONFIG_DIR="$config_dir" command claude "$@"
 }
 alias pair="$HOME/.config/tmux/agent-pair"
+alias pr-review="$HOME/.claude/skills/pr-review/pr-review.sh"

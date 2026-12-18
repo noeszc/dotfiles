@@ -1,1 +1,2 @@
 $DOTFILES/claude/skills/visual-pr=$HOME/.claude/skills/visual-pr
+$DOTFILES/claude/skills/pr-review=$HOME/.claude/skills/pr-review
