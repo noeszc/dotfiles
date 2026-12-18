@@ -12,7 +12,7 @@ Review someone else's PR like a careful senior reviewer, at the lowest token cos
 ## 0. Context (no model work)
 
 1. From inside the repo clone, run `${CLAUDE_SKILL_DIR}/pr-review.sh <number>`. It prints the context folder, the worktree and the changed line count.
-2. Read from the context folder: pr.json, diff.patch, files.txt, tickets.txt, discussion.txt, review-comments.txt, and lenses.path if present.
+2. Read from the context folder: pr.json, files.txt, tickets.txt, discussion.txt, review-comments.txt, and lenses.path if present. diff.patch is for subagents only.
 3. Work only in the printed worktree. Do not edit tracked files there. Scratch files go in the context folder.
 4. Do not read diff.patch in the main thread. Only subagents read it. The main thread passes paths and collects results.
 5. If the script warns about a large PR, stop and ask the user which part to review.
