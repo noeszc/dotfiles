@@ -11,11 +11,11 @@ Review someone else's PR like a careful senior reviewer, at the lowest token cos
 
 ## 0. Context (no model work)
 
-1. From inside the repo clone, run `${CLAUDE_SKILL_DIR}/pr-review.sh <number>`. It prints the context folder, the worktree and the changed line count.
+1. From inside the repo clone, run `${CLAUDE_SKILL_DIR}/pr-review.sh <number> [path ...]`. It prints the context folder, the worktree and the changed line count. Pass along any paths the user gave after the number.
 2. Read from the context folder: pr.json, files.txt, tickets.txt, discussion.txt, review-comments.txt, and lenses.path if present. diff.patch is for subagents only.
 3. Work only in the printed worktree. Do not edit tracked files there. Scratch files go in the context folder.
 4. Do not read diff.patch in the main thread. Only subagents read it. The main thread passes paths and collects results.
-5. If the script warns about a large PR, stop and ask the user which part to review.
+5. If the script warns about a large PR, show the user areas.txt (changed lines per folder) and ask which paths to review. Suggest domain and application folders first. Run the script again with those paths; it reuses the worktree.
 
 ## 1. Triage (one subagent, model sonnet)
 
@@ -49,6 +49,6 @@ Write the draft in plain Spanish, keeping code, file paths and identifiers as th
 - One line on what the PR does well.
 - Findings, most severe first. Each: file:line, what goes wrong and for whom, how it was proven, and a suggested direction. Prefix minor ones with "Nit:".
 - Open questions, phrased as questions.
-- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Confirm that the unslop pass ran.
+- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran.
 
 Remove the worktree with `${CLAUDE_SKILL_DIR}/pr-review.sh --clean <number>` only when the user asks.
