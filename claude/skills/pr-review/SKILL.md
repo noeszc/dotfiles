@@ -2,6 +2,7 @@
 name: pr-review
 description: Review a teammate's pull request and draft comments for the user. Use only when the user invokes it by name with a PR number.
 disable-model-invocation: true
+model: sonnet
 ---
 
 # pr-review
@@ -13,7 +14,8 @@ Review someone else's PR like a careful senior reviewer, at the lowest token cos
 1. From inside the repo clone, run `${CLAUDE_SKILL_DIR}/pr-review.sh <number>`. It prints the context folder, the worktree and the changed line count.
 2. Read from the context folder: pr.json, diff.patch, files.txt, tickets.txt, discussion.txt, review-comments.txt, and lenses.path if present.
 3. Work only in the printed worktree. Do not edit tracked files there. Scratch files go in the context folder.
-4. If the script warns about a large PR, stop and ask the user which part to review.
+4. Do not read diff.patch in the main thread. Only subagents read it. The main thread passes paths and collects results.
+5. If the script warns about a large PR, stop and ask the user which part to review.
 
 ## 1. Triage (one subagent, model sonnet)
 
@@ -29,7 +31,7 @@ Run a lens only when its flag says so.
 Each lens gets the triage output, diff.patch and the worktree path, reads only what it needs, and returns at most 5 candidates as: file:line | claim | when it happens to a user | evidence so far.
 Skip lines the PR did not touch, unless the PR makes them worse. Skip style that no repo rule asks for.
 
-- Promise (always): does the diff do what the intent says, all of it and nothing unrelated? Check the PR body and tickets. Look for missing pieces, half-done paths and scope creep.
+- Promise (always): does the diff do what the intent says, all of it and nothing unrelated? Check the PR body and tickets. Look for missing pieces, half-done paths and scope creep. Anything the PR body lists as out of scope, follow-up or known limitation is acknowledged: do not raise it as a finding. Mention it in the note for the user only if the PR makes it worse.
 - Blast radius (always): read ~/.claude/skills/blast-radius/SKILL.md and follow it on the triage areas.
 - Construction (always): read ~/.claude/skills/principle-type-system-discipline/SKILL.md and ~/.claude/skills/principle-model-the-domain/SKILL.md. Look for states the types allow but the domain forbids, booleans that encode state, casts or `any` that launder values, non-exhaustive matches, thrown errors where values are expected, and rules that depend on remembering to call something.
 - Tests (if tests): read ~/.claude/skills/principle-test-behavior-not-implementation/SKILL.md. Would each new test fail if the behavior broke? Which risky area has no test?
@@ -38,7 +40,7 @@ Skip lines the PR did not touch, unless the PR makes them worse. Skip style that
 
 ## 3. Verify
 
-Read ~/.claude/skills/interrogate/SKILL.md and run it on the candidate list, not on the whole PR. A candidate survives only if a run proves it (a failing test, a script, a reproduction in the worktree) or the code path is quoted end to end with file:line and no step is guessed. Drop the rest. Drop anything already raised in review-comments.txt or discussion.txt. Keep at most 6.
+Read ~/.claude/skills/interrogate/SKILL.md and run it on the candidate list, not on the whole PR. A candidate survives only if a run proves it (a failing test, a script, a reproduction in the worktree) or the code path is quoted end to end with file:line and no step is guessed. Drop the rest. Drop anything already raised in review-comments.txt or discussion.txt. Drop anything the PR body lists as out of scope or follow-up. Keep at most 6.
 
 ## 4. Draft
 
