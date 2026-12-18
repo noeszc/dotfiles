@@ -42,6 +42,10 @@ Skip lines the PR did not touch, unless the PR makes them worse. Skip style that
 
 Read ~/.claude/skills/interrogate/SKILL.md and run it on the candidate list, not on the whole PR. A candidate survives only if a run proves it (a failing test, a script, a reproduction in the worktree) or the code path is quoted end to end with file:line and no step is guessed. Drop the rest. Drop anything already raised in review-comments.txt or discussion.txt. Drop anything the PR body lists as out of scope or follow-up. Keep at most 6.
 
+- The chosen paths limit what is reported, not what is read. Before keeping an open question, grep the whole worktree for the answer (where a flag, config or dependency is loaded, who calls this). If the code answers it, turn it into a finding or drop it.
+- Rank by which way it fails for the doctor. Hiding something true (a user who is there, a signature, a newer version) outranks showing something stale. A failure on the safe side is at most a nit.
+- Drop anything that starts from a condition no code path produces today ("in case the id arrives late"). Speculation is not a nit.
+
 ## 4. Draft
 
 Write the draft in plain Spanish, keeping code, file paths and identifiers as they are. If the user asks for English, write it in English. Then read ~/.claude/skills/unslop/SKILL.md and run it over the whole draft as the last pass. Copy the result to the clipboard with pbcopy, with no AI footer:
