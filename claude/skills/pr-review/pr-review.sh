@@ -24,6 +24,8 @@ gh pr view "$num" --json number,title,body,author,url,baseRefName,headRefName,ad
 jq -r '.title + "\n" + .body' "$ctx/pr.json" | grep -oE '[A-Z][A-Z0-9]+-[0-9]+' | sort -u > "$ctx/tickets.txt" || true
 gh pr view "$num" --comments > "$ctx/discussion.txt" || true
 gh api "repos/{owner}/{repo}/pulls/$num/comments" --jq '.[] | "\(.path):\(.line // .original_line) \(.user.login): \(.body)"' > "$ctx/review-comments.txt" || true
+# CI status, read later against the diff
+gh pr checks "$num" > "$ctx/checks.txt" 2>&1 || true
 # nearest REVIEW.md above the repo holds project lenses
 command rm -f "$ctx/lenses.path"
 dir="$main"
