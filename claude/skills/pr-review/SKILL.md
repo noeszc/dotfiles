@@ -36,6 +36,8 @@ For each lens it applies, it quotes one rule from that lens's SKILL.md, word for
 
 - Promise (always): does the diff do what the intent says, all of it and nothing unrelated? Check the PR body and tickets. Look for missing pieces, half-done paths and scope creep. Anything the PR body lists as out of scope, follow-up or known limitation is acknowledged: do not raise it as a finding. Mention it in the note for the user only if the PR makes it worse.
 - Blast radius (always): read ~/.claude/skills/blast-radius/SKILL.md and follow it on the triage areas.
+- Precedent (always): grep the whole worktree for code that already solves what the PR solves (a helper, a store pattern, an async utility). If one exists and the PR builds its own, cite the existing one with file:line. If the PR adds a pattern the repo does not have yet, say other modules will copy it and judge whether it is worth copying. Also flag code the PR does not need for its stated goal. This lens has no SKILL.md: instead of a quote, it cites the existing example or says none was found.
+- Readiness (always): if this fails for a doctor in production, how does anyone find out (log, telemetry, visible error)? Is there a way to turn it off (flag) or roll back? Raise it only when the answer is "nobody finds out".
 - Construction (always): read ~/.claude/skills/principle-type-system-discipline/SKILL.md and ~/.claude/skills/principle-model-the-domain/SKILL.md. Look for states the types allow but the domain forbids, booleans that encode state, casts or `any` that launder values, non-exhaustive matches, thrown errors where values are expected, and rules that depend on remembering to call something.
 - Tests (if tests): read ~/.claude/skills/principle-test-behavior-not-implementation/SKILL.md. Would each new test fail if the behavior broke? Which risky area has no test?
 - Concurrency (if concurrency): ordering, cancellation, stale responses, double submits, cleanup. Everything started is stopped: listeners, timers, observers, workers. If formal_model, read ~/.claude/skills/statechart/SKILL.md, run the model and check that it matches the code. With concurrency and no model, raise it as a question, not a defect.
@@ -54,10 +56,11 @@ Read ~/.claude/skills/interrogate/SKILL.md and run it on the candidate list, not
 ## 4. Draft
 
 Write the draft in plain Spanish, keeping code, file paths and identifiers as they are. If the user asks for English, write it in English. Then read ~/.claude/skills/unslop/SKILL.md and run it over the whole draft as the last pass. Copy the result to the clipboard with pbcopy, with no AI footer:
-- Verdict: approve, approve with comments, or request changes, with one sentence why. Request changes only for a proven defect that reaches users, or a promise the PR does not keep.
+- Verdict: approve, approve with comments, or request changes, with one sentence why. Request changes only for a proven defect that reaches the doctor. Otherwise approve with comments.
+- One line restating what the PR intends, so the author can confirm we read it the same way.
 - One line on what the PR does well.
-- Findings, most severe first. Each: file:line, what goes wrong and for whom, how it was proven, and a suggested direction. Prefix minor ones with "Nit:".
+- Findings, most severe first. Each starts with a label: `issue (blocking):`, `issue (non-blocking):`, `suggestion:` or `nit:`. Then file:line, what goes wrong and for whom, how it was proven, and a direction. Cite evidence: an existing example in the repo, a previous PR or the failing test. Say when something can wait for a later PR.
 - Open questions, phrased as questions.
-- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done. List each lens with its quote, or say it did not run. Say which model the main thread ran on.
+- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done. List each lens with its quote, or say it did not run. Say which model the main thread ran on. Patterns seen here that are worth turning into a repo rule or lint, if any.
 
 Remove the worktree with `${CLAUDE_SKILL_DIR}/pr-review.sh --clean <number>` only when the user asks.
