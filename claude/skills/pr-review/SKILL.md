@@ -44,11 +44,11 @@ Read ~/.claude/skills/interrogate/SKILL.md and run it on the candidate list, not
 
 ## 4. Draft
 
-Read ~/.claude/skills/unslop/SKILL.md and apply it. Then copy to the clipboard with pbcopy, in plain English, with no AI footer:
+Write the draft in plain Spanish, keeping code, file paths and identifiers as they are. If the user asks for English, write it in English. Then read ~/.claude/skills/unslop/SKILL.md and run it over the whole draft as the last pass. Copy the result to the clipboard with pbcopy, with no AI footer:
 - Verdict: approve, approve with comments, or request changes, with one sentence why. Request changes only for a proven defect that reaches users, or a promise the PR does not keep.
 - One line on what the PR does well.
 - Findings, most severe first. Each: file:line, what goes wrong and for whom, how it was proven, and a suggested direction. Prefix minor ones with "Nit:".
 - Open questions, phrased as questions.
-- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification.
+- A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Confirm that the unslop pass ran.
 
 Remove the worktree with `${CLAUDE_SKILL_DIR}/pr-review.sh --clean <number>` only when the user asks.
