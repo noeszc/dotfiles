@@ -7,7 +7,7 @@ model: sonnet
 
 # pr-review
 
-Review someone else's PR like a careful senior reviewer, with every step below run in order. The output is a draft for the user. Never post, approve, request changes, resolve threads or push. Never skip a step to save tokens; small diffs take the small path in section 1. If a step cannot run, stop and tell the user.
+Review someone else's PR like a careful senior reviewer, with every step below run in order. The output is a draft for the user. Never post or submit on your own; section 5 says when. Never resolve threads or push. Never skip a step to save tokens; small diffs take the small path in section 1. If a step cannot run, stop and tell the user.
 
 ## 0. Context (no model work)
 
@@ -69,5 +69,12 @@ Write the draft in plain Spanish, keeping code, file paths and identifiers as th
 - Open questions, phrased as questions.
 - If Readiness listed what must happen before merge, put it after the questions as a plain line "Antes de mergear:" (not a markdown heading) followed by the list.
 - A short note for the user only, at the end: lenses that ran, lenses skipped and why, and candidates dropped in verification. Which paths were reviewed and which were left out. Confirm that the unslop pass ran. Run log: each step, whether it ran, and every subagent launched with its model. A draft without a complete run log is not done. List each lens with its quote, or say it did not run. Say which model the main thread ran on. Patterns seen here that are worth turning into a repo rule or lint, if any.
+
+## 5. Publish (only on the user's word)
+
+After the draft, write <context>/review.json as {"body": "...", "comments": [{"path": "...", "line": N, "body": "..."}]}. comments holds findings anchored to a line the PR added or changed (path from the repo root, line in the new file). Everything else goes in body: verdict, intent, what is good, findings without an anchor, questions, "Antes de mergear:" and the legend on its last line, without backticks. The note for the user never goes in review.json.
+If the user edits the draft in the chat, update review.json to match before posting.
+Post only when the user says "publica": run `${CLAUDE_SKILL_DIR}/pr-review.sh --post <number>` and give the URL. It is a pending review: only the user sees it until it is submitted.
+Submit only when the user says "aprueba", "comenta" or "pide cambios": run `${CLAUDE_SKILL_DIR}/pr-review.sh --submit <number> approve|comment|changes`. Never choose the event yourself.
 
 Remove the worktree with `${CLAUDE_SKILL_DIR}/pr-review.sh --clean <number>` only when the user asks.
