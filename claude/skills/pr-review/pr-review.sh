@@ -25,10 +25,11 @@ fi
 if [ "$1" = "--submit" ]; then
   [ $# -eq 3 ] || usage
   case "$3" in approve) ev=APPROVE ;; comment) ev=COMMENT ;; changes) ev=REQUEST_CHANGES ;; *) usage ;; esac
-  ctx="$(ctxdir "$2")"
   id="$(gh api "repos/{owner}/{repo}/pulls/$2/reviews" --jq '[.[] | select(.state == "PENDING")][0].id')"
   [ -n "$id" ] && [ "$id" != "null" ] || { echo "no pending review on #$2" >&2; exit 1; }
-  gh api --method POST "repos/{owner}/{repo}/pulls/$2/reviews/$id/events" -f event="$ev" -f body="$(jq -r .body "$ctx/review.json")" --jq .html_url
+  # keep edits made on GitHub while pending
+  body="$(gh api "repos/{owner}/{repo}/pulls/$2/reviews/$id" --jq .body)"
+  gh api --method POST "repos/{owner}/{repo}/pulls/$2/reviews/$id/events" -f event="$ev" -f body="$body" --jq .html_url
   exit 0
 fi
 # remove the review worktree and its ref
